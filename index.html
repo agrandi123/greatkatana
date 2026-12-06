@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ESO MEME</title>
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap" rel="stylesheet"/>
+<style>
+/* ------ (CSS UNVERÄNDERT) ------ */
+#vorhang-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  pointer-events: all;
+}
+.vorhang {
+  flex: 1;
+  background-repeat: no-repeat;
+  /* Bild immer exakt auf Elementgröße strecken, damit die beiden Hälften sich in der Mitte
+     pixelgenau treffen – ohne Lücke und ohne Überlappung, unabhängig vom Bildschirmformat */
+  background-size: 100% 100%;
+  background-position: center;
+  transition: transform 4s ease;
+}
+.vorhang.links {
+  background-image: url('bilder/vorhang-links.png');
+  transform: translateX(0);
+}
+.vorhang.rechts {
+  background-image: url('bilder/vorhang-rechts.png');
+  transform: translateX(0);
+}
+#vorhang-overlay.geoeffnet .links {
+  transform: translateX(-100%);
+}
+#vorhang-overlay.geoeffnet .rechts {
+  transform: translateX(100%);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100svh;
+  width: 100vw;
+  font-family: 'Berkshire Swash', cursive;
+  background: url('bilder/hintergrund.jpg') center/cover no-repeat fixed;
+  overflow: hidden;
+  color: #763d83;
+  position: relative;
+}
+
+.rauchschleier {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 120vw;
+  height: 120svh;
+  background: url('bilder/nebel.png') center/cover repeat;
+  opacity: 0.22;
+  animation: rauchBewegung 90s linear infinite;
+  z-index: 0;
+  pointer-events: none;
+  transform: scale(1.2);
+}
+
+@keyframes rauchBewegung {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 200% 200%; }
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100svh;
+  background: linear-gradient(135deg, rgba(255,218,238,.16), rgba(220,205,255,.16), rgba(203,250,232,.12));
+  z-index: 0;
+  pointer-events: none;
+}
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  padding: 1vh 2vw;
+  position: relative;
+  z-index: 1;
+}
+
+.bereich-oben {
+  display: flex;
+  justify-content: center;
+  flex: 0 0 auto;
+  margin-bottom: 4vh;
+}
+
+.schild-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 2vw;
+  padding: 1vw 2vw;
+  background: linear-gradient(135deg, #fff1fa, #e5d8ff 55%, #d5f9ec);
+  border-radius: 16px;
+  border: 3px solid #fff4fc;
+  box-shadow: 0 0 18px #f7a8dc, inset 0 0 12px #fff;
+}
+
+.guthaben-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-right: 2vw;
+  font-family: 'Berkshire Swash', cursive;
+  color: #763d83;
+  text-shadow: 0 0 6px #fff, 0 0 12px #ffc4ec;
+  min-width: 80px;
+}
+
+.guthaben-label {
+  font-size: clamp(14px, 1.8vw, 24px);
+  margin-bottom: 0.3em;
+}
+
+.guthaben-stand {
+  font-size: clamp(12px, 1.8vw, 24px);
+  text-align: center;
+  transition: opacity 0.2s ease;
+}
+
+.guthaben-stand.blink {
+  animation: blinkGuthaben 1s ease-in-out 3;
+}
+
+@keyframes blinkGuthaben {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.bereich-unten {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.hebel-wrapper {
+  width: 45px;
+  height: 100%;
+  background: linear-gradient(to bottom, #ffe4f4, #c7a7ed);
+  border-radius: 22px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  box-shadow: inset 0 0 6px #d3a1ed, 2px 2px 8px #e3b1e6;
+  transition: transform 0.2s ease;
+}
+
+.hebel-griff {
+  width: 10px;
+  height: 70%;
+  background: linear-gradient(to bottom, #fff9d7, #e8a8cf);
+  border-radius: 5px;
+  box-shadow: inset -1px -1px 3px rgba(172,100,174,0.25);
+}
+
+.hebel-kugel {
+  width: 100%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 30% 30%, #fff9f9, #f49ac8 60%, #c9a0f5);
+  border-radius: 50%;
+  margin-bottom: 6px;
+  box-shadow: inset -4px -4px 8px rgba(172,100,174,0.25);
+}
+
+.hebel-wrapper[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.hebel-wrapper.aktiv {
+  animation: hebel-ziehen 0.5s ease;
+}
+
+@keyframes hebel-ziehen {
+  0% { transform: rotate(0deg); }
+  30% { transform: rotate(25deg); }
+  60% { transform: rotate(25deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.hebel-text {
+  font-family: 'Berkshire Swash', cursive;
+  font-size: clamp(12px, 1.8vw, 24px);
+  text-align: center;
+  line-height: 1.2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: calc(1.2em * 4);
+  text-align: center;
+  color: #763d83;
+  text-shadow: 0 0 6px #fff, 0 0 12px #ffc4ec;
+}
+
+.karten-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+  padding: 0 2vw;
+  gap: 2vw;
+}
+
+.karten-wrapper {
+  width: 21%;
+  aspect-ratio: 2 / 3;
+  flex: 0 0 auto;
+  perspective: 1000px;
+}
+
+.karte {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.9s ease;
+  transform: rotateY(0deg);
+}
+
+.karte.show {
+  transform: rotateY(180deg);
+}
+
+.seite {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  object-fit: contain;
+}
+
+.rueckseite {
+  background: url('karten/rueckseite.png') center/contain no-repeat;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.vorderseite {
+  background: url('bilder/nebel.png') center/contain no-repeat;
+  transform: rotateY(180deg);
+}
+
+/* Sound */
+.sound-controls {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  display: flex;
+  gap: 16px;
+  z-index: 2;
+  font-family: 'Berkshire Swash', cursive;
+}
+
+.sound-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 80px;
+  flex: 0 0 80px;
+}
+
+.season-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.sound-icon {
+  width: 80px;
+  height: 80px;
+  background: url('icons/sound-on.png') center/contain no-repeat;
+  cursor: pointer;
+}
+
+.season-icon { background-image: url('icons/thema.png') !important; }
+
+#soundToggle.muted,
+#musicToggle.muted {
+  background-image: url('icons/sound-off.png');
+}
+
+.sound-label {
+  text-align: center;
+  font-size: 16px;
+  color: #763d83;
+  margin-top: 4px;
+}
+
+/* Hinweis */
+.blinkhinweis {
+  position: fixed;
+  top: 1vh;
+  right: 2vw;
+  z-index: 2;
+  font-size: clamp(14px, 1.8vw, 26px);
+  text-align: center;
+  font-family: 'Berkshire Swash', cursive;
+  color: #763d83;
+  text-shadow: 0 0 6px #fff, 0 0 12px #ffc4ec;
+  animation: blinken 2s ease-in-out infinite;
+  transform: rotate(12deg);
+  transform-origin: top left;
+  color: #a53482;
+  background: #fff0fa;
+  border: 2px solid #fff;
+  border-radius: 24px;
+  padding: 8px 14px;
+  box-shadow: 0 0 14px #f5a7d9;
+}
+
+.blinkhinweis img {
+  display: block;
+  width: clamp(40px, 6vw, 85px);
+  height: auto;
+  margin: 0 auto 6px;
+}
+
+@keyframes blinken {
+  0% { opacity: 0.2; }
+  50% { opacity: 1; }
+  100% { opacity: 0.2; }
+}
+</style>
+</head>
+<body>
+
+<!-- Modal 210.000 Hefehamster -->
+<div id="guthabenModal" style="
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff0fa;
+  padding: 30px 40px;
+  border: 2px solid #e6a6d8;
+  border-radius: 12px;
+  z-index: 9999;
+  font-family: 'Berkshire Swash', cursive;
+  color: #763d83;
+  text-align: center;
+">
+  <div style="font-size: 2em; margin-bottom: 20px;">Bitte Hefehamster aufladen!</div>
+  <button id="einwerfenBtn" style="
+    font-size: 1.5em;
+    font-family: inherit;
+    padding: 10px 30px;
+    background: #dfd0ff;
+    border: 2px solid #e6a6d8;
+    border-radius: 10px;
+    color: #763d83;
+    cursor: pointer;
+    pointer-events: auto;
+  ">210.000 Hefehamster</button>
+</div>
+
+<div id="kartenZaehler" style="
+  position: fixed;
+  top: 2px;
+  right: 2px;
+  background: rgba(172,100,174,0.25);
+  padding: 2px 2px;
+  border-radius: 2px;
+  font-family: 'Berkshire Swash', cursive;
+  font-size: 2px;
+  color: #763d83;
+  z-index: 2;">
+  Karten übrig: 28
+</div>
+
+<div id="vorhang-overlay">
+  <div class="vorhang links"></div>
+  <div class="vorhang rechts"></div>
+</div>
+
+<div class="rauchschleier"></div>
+<div class="blinkhinweis">
+    <img src="icons/eso.png" alt="" />
+    100% kein Scam!<br/>
+    Esofee-Garantie
+</div>
+
+<div class="sound-controls">
+  <div class="sound-control">
+    <div class="sound-icon" id="soundToggle"></div>
+    <div class="sound-label">Ton</div>
+  </div>
+  <div class="sound-control">
+    <div class="sound-icon" id="musicToggle"></div>
+    <div class="sound-label">Musik</div>
+  </div>
+
+  <div class="sound-control">
+    <a href="https://agrandi123.github.io/Moira_start/" target="_self" class="season-link">
+      <div class="sound-icon season-icon" style="background-image: url('icons/thema_2.png') !important;"></div>
+      <div class="sound-label">Startseite</div>
+    </a>
+  </div>
+</div>
+
+<div class="wrapper">
+  <div class="bereich-oben">
+    <div class="schild-wrapper">
+      <div class="guthaben-box">
+        <div class="guthaben-label">Guthaben</div>
+        <div class="guthaben-stand" id="guthabenAnzeige">210.000 Hefehamster</div>
+      </div>
+      <div class="hebel-wrapper" id="hebel" aria-disabled="true">
+        <div class="hebel-griff"></div>
+        <div class="hebel-kugel"></div>
+      </div>
+      <div class="hebel-text">
+        <div>30.000 Hefehamster</div>
+        <div>und Esofee</div>
+        <div>beantwortet</div>
+        <div>deine Frage</div>
+      </div>
+    </div>
+  </div>
+  <div class="bereich-unten">
+    <div class="karten-container" id="kartenContainer"></div>
+  </div>
+</div>
+
+<script>
+window.addEventListener("DOMContentLoaded", () => {
+  const vorhang = document.getElementById("vorhang-overlay");
+  const hintergrundBild = new Image();
+  hintergrundBild.onerror = () => {
+    document.body.style.backgroundImage = "url('bilder/Hintergrund.jpg')";
+    document.documentElement.style.backgroundImage = "url('bilder/Hintergrund.jpg')";
+  };
+  hintergrundBild.src = "bilder/hintergrund.jpg";
+  const soundKarten = new Audio("sounds/aufdecken.mp4");
+  const soundHebel = new Audio("sounds/hebel.mp3");
+  const soundFinale = new Audio("sounds/finale.mp3");
+  const soundMuenze = new Audio("sounds/muenze.mp3");
+  soundMuenze.volume = 0.5;
+
+  const bgMusic = new Audio("sounds/hintergrund.mp3");
+  const soundStart = new Audio("sounds/start.mp3");
+  const soundAlert = new Audio("sounds/alert.mp3");
+  soundStart.preload = "auto";
+  soundAlert.preload = "auto";
+  soundStart.volume = 1;
+  soundAlert.volume = 0.87;
+  let introBeendet = false;
+  let startTonAbgelaufen = false;
+  soundStart.addEventListener("ended", () => {
+    startTonAbgelaufen = true;
+    document.getElementById("hebel").setAttribute("aria-disabled", "false");
+  }, { once: true });
+  let alertTimer = null;
+
+  function stoppeAlert() {
+    clearInterval(alertTimer);
+    alertTimer = null;
+    soundAlert.pause();
+    soundAlert.currentTime = 0;
+  }
+
+  function starteAlert() {
+    if (alertTimer !== null || bgMusic.paused || bgMusic.muted) return;
+    alertTimer = setInterval(() => {
+      if (!bgMusic.paused && !bgMusic.muted) {
+        soundAlert.currentTime = 0;
+        soundAlert.play().catch(() => {});
+      }
+    }, 15000);
+  }
+
+  function aktualisiereMusik() {
+    bgMusic.muted = soundMuted || musicMuted;
+    if (!introBeendet || bgMusic.muted) {
+      bgMusic.pause();
+      stoppeAlert();
+    } else {
+      bgMusic.play().then(starteAlert).catch(() => {});
+    }
+  }
+
+  const soundVorKarte = new Audio("sounds/karte.mp3");
+  soundVorKarte.preload = "auto";
+  soundVorKarte.volume = 0.60;
+
+  [soundKarten, soundHebel, soundFinale].forEach(a => a.volume = 0.5);
+  soundHebel.volume = 0.20;
+  bgMusic.loop = true;
+  bgMusic.volume = 0.35;
+  bgMusic.muted = true;
+
+  window.addEventListener("click", () => {
+    vorhang.classList.add("geoeffnet");
+    setTimeout(() => vorhang.remove(), 4000);
+
+    const endeIntro = () => {
+      if (introBeendet) return;
+      introBeendet = true;
+      soundStart.removeEventListener("ended", endeIntro);
+      soundStart.removeEventListener("error", endeIntro);
+      aktualisiereMusik();
+    };
+    soundStart.addEventListener("ended", endeIntro, { once: true });
+    soundStart.addEventListener("error", endeIntro, { once: true });
+    soundStart.play().catch(endeIntro);
+  }, { once: true });
+
+  /* --- 28 Karten --- */
+  const alleKarten = Array.from({ length: 28 }, (_, i) => `karten/karte${i + 1}.png`);
+
+  const kartenWrapper = document.getElementById("kartenContainer");
+  const kartenElemente = [];
+  const bildFormate = new Map();
+  let rueckseitenFormat = 2 / 3;
+  function passeKartengroessenAn() {
+    const css = getComputedStyle(kartenWrapper);
+    const breite = kartenWrapper.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight)
+      - parseFloat(css.columnGap) * (kartenElemente.length - 1);
+    const summe = kartenElemente.reduce((sum, e) => sum + Math.max(e.format || rueckseitenFormat, rueckseitenFormat), 0);
+    if (!summe || breite <= 0) return;
+    const hoehe = Math.min(kartenWrapper.clientHeight, breite / summe) * 0.85;
+    kartenElemente.forEach(e => {
+      e.wrapper.style.height = `${hoehe}px`;
+      const frontBreite = hoehe * (e.format || rueckseitenFormat);
+      const rueckBreite = hoehe * rueckseitenFormat;
+      e.wrapper.style.width = `${Math.max(frontBreite, rueckBreite)}px`;
+      e.rueck.style.width = `${rueckBreite}px`;
+      e.front.style.width = `${frontBreite}px`;
+    });
+  }
+  const bildLadevorgaenge = new Map();
+  alleKarten.forEach(pfad => {
+    const bild = new Image();
+    bildLadevorgaenge.set(pfad, new Promise(resolve => {
+    bild.onload = () => {
+      bildFormate.set(pfad, bild.naturalWidth / bild.naturalHeight);
+      kartenElemente.forEach(e => {
+        if (e.bild === pfad) e.format = bildFormate.get(pfad);
+      });
+      passeKartengroessenAn();
+      resolve();
+    };
+    bild.onerror = resolve;
+    bild.src = pfad;
+    }));
+  });
+
+  /* --- Guthaben 210.000 Hefehamster --- */
+  const STARTGUTHABEN = 210000;
+  const KOSTEN_PRO_LEGUNG = 30000;
+  let guthaben = STARTGUTHABEN;
+  const guthabenAnzeige = document.getElementById("guthabenAnzeige");
+
+  function aktualisiereGuthaben() {
+    if (guthaben >= KOSTEN_PRO_LEGUNG) {
+      guthaben -= KOSTEN_PRO_LEGUNG;
+      guthabenAnzeige.textContent = `${guthaben.toLocaleString("de-DE")} Hefehamster`;
+      if (guthaben === 0) guthabenAnzeige.classList.add("blink");
+      return true;
+    } else {
+      guthabenAnzeige.classList.add("blink");
+      return false;
+    }
+  }
+
+  let aktiveTimeouts = [];
+  let hebelGesperrt = false;
+
+  for (let i = 0; i < 4; i++) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "karten-wrapper";
+    const karte = document.createElement("div");
+    karte.className = "karte";
+    const rueck = document.createElement("div");
+    rueck.className = "seite rueckseite";
+    const front = document.createElement("div");
+    front.className = "seite vorderseite";
+    karte.appendChild(rueck);
+    karte.appendChild(front);
+    wrapper.appendChild(karte);
+    kartenWrapper.appendChild(wrapper);
+    kartenElemente.push({ karte, front, rueck, wrapper, format: null, bild: null });
+  }
+
+  const rueckseitenBild = new Image();
+  const rueckseiteBereit = new Promise(resolve => {
+    rueckseitenBild.onload = () => {
+      rueckseitenFormat = rueckseitenBild.naturalWidth / rueckseitenBild.naturalHeight;
+      passeKartengroessenAn();
+      resolve();
+    };
+    rueckseitenBild.onerror = resolve;
+    rueckseitenBild.src = "karten/rueckseite.png";
+  });
+  new ResizeObserver(passeKartengroessenAn).observe(kartenWrapper);
+  passeKartengroessenAn();
+
+  let ziehPool = [...alleKarten];
+
+  function aktualisiereZaehler() {
+    document.getElementById("kartenZaehler").textContent = `Karten übrig: ${ziehPool.length}`;
+  }
+
+  function zieheEinzigartigeKarten(anzahl) {
+    if (ziehPool.length < anzahl) {
+      ziehPool = [...alleKarten];
+    }
+    const gezogen = [];
+    for (let i = 0; i < anzahl; i++) {
+      const index = Math.floor(Math.random() * ziehPool.length);
+      gezogen.push(ziehPool.splice(index, 1)[0]);
+    }
+    return gezogen;
+  }
+
+  function zieheKarten() {
+    if (!startTonAbgelaufen || hebelGesperrt) return;
+    hebelGesperrt = true;
+
+
+    if (!aktualisiereGuthaben()) {
+      modal.style.display = "block";
+      hebelGesperrt = false;
+      return;
+    }
+
+    aktiveTimeouts.forEach(id => clearTimeout(id));
+    aktiveTimeouts = [];
+
+    const hebel = document.getElementById("hebel");
+    hebel.classList.add("aktiv");
+    soundHebel.currentTime = 0;
+    soundHebel.play();
+    kartenElemente.forEach(({ karte }) => karte.classList.remove("show"));
+
+    setTimeout(() => hebel.classList.remove("aktiv"), 500);
+    const gezogene = zieheEinzigartigeKarten(4);
+    aktualisiereZaehler();
+    const kartenBereit = Promise.all([rueckseiteBereit, ...gezogene.map(bild => bildLadevorgaenge.get(bild))]).then(() => {
+      gezogene.forEach((bild, i) => {
+        kartenElemente[i].bild = bild;
+        kartenElemente[i].format = bildFormate.get(bild) || rueckseitenFormat;
+      });
+      passeKartengroessenAn();
+    });
+
+    const deckeKartenAuf = async () => {
+      await kartenBereit;
+      gezogene.forEach((bild, i) => {
+        let delay = [500, 2000, 3500, 5000][i];
+        const t = setTimeout(() => {
+          const { karte, front } = kartenElemente[i];
+          front.style.backgroundImage = `url('${bild}')`;
+
+          karte.classList.add("show");
+
+          soundKarten.currentTime = 0;
+          soundKarten.play();
+
+          if (i === 3) {
+            setTimeout(() => {
+              soundFinale.currentTime = 0;
+              soundFinale.play();
+            }, 1800);
+            aktualisiereZaehler();
+            setTimeout(() => hebelGesperrt = false, 900);
+          }
+        }, delay);
+        aktiveTimeouts.push(t);
+      });
+    };
+
+    // Genau einmal pro Legung; erst nach Ende des Tons aufdecken.
+    let gestartet = false;
+    const weiter = () => {
+      if (gestartet) return;
+      gestartet = true;
+      soundVorKarte.removeEventListener("ended", weiter);
+      soundVorKarte.removeEventListener("error", weiter);
+      deckeKartenAuf();
+    };
+    soundVorKarte.pause();
+    soundVorKarte.currentTime = 0;
+    soundVorKarte.addEventListener("ended", weiter, { once: true });
+    soundVorKarte.addEventListener("error", weiter, { once: true });
+    soundVorKarte.play().catch(weiter);
+  }
+
+  aktualisiereZaehler();
+  document.getElementById("hebel").addEventListener("click", zieheKarten);
+
+  const modal = document.getElementById("guthabenModal");
+  const einwerfenBtn = document.getElementById("einwerfenBtn");
+
+  einwerfenBtn.addEventListener("click", () => {
+    guthaben = STARTGUTHABEN;
+    guthabenAnzeige.textContent = `${guthaben.toLocaleString("de-DE")} Hefehamster`;
+    guthabenAnzeige.classList.remove("blink");
+    soundMuenze.currentTime = 0;
+    soundMuenze.play();
+    modal.style.display = "none";
+    hebelGesperrt = false;
+  });
+
+  const soundToggle = document.getElementById("soundToggle");
+  let soundMuted = false;
+  soundToggle.addEventListener("click", () => {
+    soundMuted = !soundMuted;
+    soundToggle.classList.toggle("muted", soundMuted);
+    [soundKarten, soundHebel, soundFinale, soundVorKarte, soundStart, soundAlert]
+      .forEach(a => a.muted = soundMuted);
+    aktualisiereMusik();
+  });
+
+  const musicToggle = document.getElementById("musicToggle");
+  let musicMuted = false;
+  musicToggle.addEventListener("click", () => {
+    musicMuted = !musicMuted;
+    musicToggle.classList.toggle("muted", musicMuted);
+    aktualisiereMusik();
+  });
+});
+</script>
+
+</body>
+</html>
