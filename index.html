@@ -93,14 +93,43 @@ body::before {
 }
 
 .bereich-oben {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(98%) minmax(0, 1fr);
+  align-items: stretch;
+  column-gap: 1vw;
   flex: 0 0 auto;
   margin-bottom: 4vh;
 }
 
+.bedienfeld-icon {
+  position: relative;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.bedienfeld-icon img {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  opacity: 0.65;
+}
+
+.bedienfeld-icon.links img {
+  right: 0;
+}
+
+.bedienfeld-icon.rechts img {
+  left: 0;
+}
+
 .schild-wrapper {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 45px minmax(0, 1fr);
+  width: max-content;
+  max-width: 100%;
   align-items: center;
   gap: 2vw;
   padding: 1vw 2vw;
@@ -114,11 +143,10 @@ body::before {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-right: 2vw;
   font-family: 'Berkshire Swash', cursive;
   color: #763d83;
   text-shadow: 0 0 6px #fff, 0 0 12px #ffc4ec;
-  min-width: 80px;
+  min-width: 0;
 }
 
 .guthaben-label {
@@ -127,6 +155,7 @@ body::before {
 }
 
 .guthaben-stand {
+  white-space: pre-line;
   font-size: clamp(12px, 1.8vw, 24px);
   text-align: center;
   transition: opacity 0.2s ease;
@@ -151,7 +180,7 @@ body::before {
 
 .hebel-wrapper {
   width: 45px;
-  height: 100%;
+  align-self: stretch;
   background: linear-gradient(to bottom, #ffe4f4, #c7a7ed);
   border-radius: 22px;
   cursor: pointer;
@@ -424,10 +453,12 @@ body::before {
 
 <div class="wrapper">
   <div class="bereich-oben">
+    <div class="bedienfeld-icon links"><img src="bilder/links.png" alt=""></div>
     <div class="schild-wrapper">
       <div class="guthaben-box">
         <div class="guthaben-label">Guthaben</div>
-        <div class="guthaben-stand" id="guthabenAnzeige">210.000 Hefehamster</div>
+        <div class="guthaben-stand" id="guthabenAnzeige">210.000
+Hefehamster</div>
       </div>
       <div class="hebel-wrapper" id="hebel" aria-disabled="true">
         <div class="hebel-griff"></div>
@@ -440,6 +471,7 @@ body::before {
         <div>deine Frage</div>
       </div>
     </div>
+    <div class="bedienfeld-icon rechts"><img src="bilder/rechts.png" alt=""></div>
   </div>
   <div class="bereich-unten">
     <div class="karten-container" id="kartenContainer"></div>
@@ -578,7 +610,7 @@ window.addEventListener("DOMContentLoaded", () => {
   function aktualisiereGuthaben() {
     if (guthaben >= KOSTEN_PRO_LEGUNG) {
       guthaben -= KOSTEN_PRO_LEGUNG;
-      guthabenAnzeige.textContent = `${guthaben.toLocaleString("de-DE")} Hefehamster`;
+      guthabenAnzeige.textContent = `${guthaben.toLocaleString("de-DE")}\nHefehamster`;
       if (guthaben === 0) guthabenAnzeige.classList.add("blink");
       return true;
     } else {
@@ -718,7 +750,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   einwerfenBtn.addEventListener("click", () => {
     guthaben = STARTGUTHABEN;
-    guthabenAnzeige.textContent = `${guthaben.toLocaleString("de-DE")} Hefehamster`;
+    guthabenAnzeige.textContent = `${guthaben.toLocaleString("de-DE")}\nHefehamster`;
     guthabenAnzeige.classList.remove("blink");
     soundMuenze.currentTime = 0;
     soundMuenze.play();
