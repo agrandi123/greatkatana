@@ -332,6 +332,54 @@ body::before {
   transform: rotateY(180deg);
 }
 
+/* Großansicht ausschließlich für bereits aufgedeckte Karten */
+.karten-wrapper[aria-disabled="false"] {
+  cursor: zoom-in;
+}
+.karten-wrapper:focus-visible {
+  outline: 2px solid #763d83;
+  outline-offset: 5px;
+  border-radius: 8px;
+}
+#kartenGrossansicht {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  overflow: visible;
+  max-width: 94vw;
+  max-height: 92svh;
+}
+#kartenGrossansicht::backdrop {
+  background: rgba(20, 8, 35, .85);
+}
+#kartenGrossbild {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 90vw;
+  max-height: 86svh;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 0 28px rgba(230, 175, 255, .55);
+  cursor: zoom-out;
+}
+#kartenGrossansichtSchliessen {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #4a265e;
+  color: #fff;
+  font: 28px/1 sans-serif;
+  cursor: pointer;
+}
+
 /* Sound */
 .sound-controls {
   position: fixed;
@@ -519,6 +567,11 @@ Hefehamster</div>
   </div>
 </div>
 
+<dialog id="kartenGrossansicht" aria-label="Vergrößerte Kartenansicht">
+  <img id="kartenGrossbild" alt="Aufgedeckte Karte in Großansicht">
+  <button id="kartenGrossansichtSchliessen" type="button" aria-label="Großansicht schließen" autofocus>×</button>
+</dialog>
+
 <script>
 window.addEventListener("DOMContentLoaded", () => {
   const vorhang = document.getElementById("vorhang-overlay");
@@ -663,9 +716,36 @@ window.addEventListener("DOMContentLoaded", () => {
   let aktiveTimeouts = [];
   let hebelGesperrt = false;
 
+  const grossansicht = document.getElementById("kartenGrossansicht");
+  const grossbild = document.getElementById("kartenGrossbild");
+  const grossansichtSchliessen = document.getElementById("kartenGrossansichtSchliessen");
+
+  function oeffneKartenGrossansicht(index) {
+    const eintrag = kartenElemente[index];
+    if (!eintrag || !eintrag.karte.classList.contains("show") || !eintrag.bild || grossansicht.open) return;
+    grossbild.src = eintrag.bild;
+    grossansicht.showModal();
+  }
+
+  grossansichtSchliessen.addEventListener("click", () => grossansicht.close());
+  grossansicht.addEventListener("click", event => {
+    if (event.target === grossansicht || event.target === grossbild) grossansicht.close();
+  });
+
   for (let i = 0; i < 4; i++) {
     const wrapper = document.createElement("div");
     wrapper.className = "karten-wrapper";
+    wrapper.setAttribute("role", "button");
+    wrapper.setAttribute("aria-label", "Karte " + (i + 1) + " vergrößern");
+    wrapper.setAttribute("aria-disabled", "true");
+    wrapper.tabIndex = -1;
+    wrapper.addEventListener("click", () => oeffneKartenGrossansicht(i));
+    wrapper.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        oeffneKartenGrossansicht(i);
+      }
+    });
     const karte = document.createElement("div");
     karte.className = "karte";
     const rueck = document.createElement("div");
@@ -728,7 +808,11 @@ window.addEventListener("DOMContentLoaded", () => {
     hebel.classList.add("aktiv");
     soundHebel.currentTime = 0;
     soundHebel.play();
-    kartenElemente.forEach(({ karte }) => karte.classList.remove("show"));
+    kartenElemente.forEach(({ karte, wrapper }) => {
+      karte.classList.remove("show");
+      wrapper.setAttribute("aria-disabled", "true");
+      wrapper.tabIndex = -1;
+    });
 
     setTimeout(() => hebel.classList.remove("aktiv"), 500);
     const gezogene = zieheEinzigartigeKarten(4);
@@ -746,10 +830,12 @@ window.addEventListener("DOMContentLoaded", () => {
       gezogene.forEach((bild, i) => {
         let delay = [200, 2200, 4200, 6200][i];
         const t = setTimeout(() => {
-          const { karte, front } = kartenElemente[i];
+          const { karte, front, wrapper } = kartenElemente[i];
           front.style.backgroundImage = `url('${bild}')`;
 
           karte.classList.add("show");
+          wrapper.setAttribute("aria-disabled", "false");
+          wrapper.tabIndex = 0;
 
           soundKarten.currentTime = 0;
           soundKarten.play();
