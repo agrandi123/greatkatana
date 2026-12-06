@@ -671,7 +671,7 @@ window.addEventListener("DOMContentLoaded", () => {
     const deckeKartenAuf = async () => {
       await kartenBereit;
       gezogene.forEach((bild, i) => {
-        let delay = [500, 2000, 3500, 5000][i];
+        let delay = [200, 2200, 4200, 6200][i];
         const t = setTimeout(() => {
           const { karte, front } = kartenElemente[i];
           front.style.backgroundImage = `url('${bild}')`;
