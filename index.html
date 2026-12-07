@@ -673,9 +673,10 @@ window.addEventListener("DOMContentLoaded", () => {
   }, { once: true });
   let alertTimer = null;
   let alertMuted = false;
+  let ersterAlertGespielt = false;
 
   function stoppeAlert() {
-    clearInterval(alertTimer);
+    clearTimeout(alertTimer);
     alertTimer = null;
     soundAlert.pause();
     soundAlert.currentTime = 0;
@@ -683,12 +684,14 @@ window.addEventListener("DOMContentLoaded", () => {
 
   function starteAlert() {
     if (alertTimer !== null || !introBeendet || alertMuted) return;
-    alertTimer = setInterval(() => {
-      if (introBeendet && !alertMuted) {
-        soundAlert.currentTime = 0;
-        soundAlert.play().catch(() => {});
-      }
-    }, 15000);
+    alertTimer = setTimeout(() => {
+      alertTimer = null;
+      if (!introBeendet || alertMuted) return;
+      ersterAlertGespielt = true;
+      soundAlert.currentTime = 0;
+      soundAlert.play().catch(() => {});
+      starteAlert();
+    }, ersterAlertGespielt ? 15000 : 8000);
   }
 
   function aktualisiereMusik() {
@@ -702,7 +705,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   const soundVorKarte = new Audio("sounds/karte.mp3");
   soundVorKarte.preload = "auto";
-  soundVorKarte.volume = 0.70;
+  soundVorKarte.volume = 0.60;
 
   [soundKarten, soundHebel, soundFinale].forEach(a => a.volume = 0.5);
   soundHebel.volume = 0.20;
