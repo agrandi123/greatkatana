@@ -1,16 +1,50 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" class="vorhang-geschlossen">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Großes Katana</title>
+<!-- Kritischer Ladezustand: sofort sichtbar, auch bevor Bilddateien geladen sind. -->
+<style>
+html.vorhang-geschlossen, html.vorhang-geschlossen body {
+  background: #321733 !important;
+  margin: 0;
+}
+html.vorhang-geschlossen body::before,
+html.vorhang-geschlossen body > :not(#vorhang-overlay) {
+  visibility: hidden !important;
+}
+#vorhang-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+}
+#vorhang-overlay .vorhang {
+  flex: 1 1 0;
+  min-width: 0;
+  background-color: #512550;
+}
+#vorhang-overlay .vorhang.links {
+  background-image: url('bilder/vorhang-links.png');
+  background-size: 100% 100%;
+  background-position: center;
+}
+#vorhang-overlay .vorhang.rechts {
+  background-image: url('bilder/vorhang-rechts.png');
+  background-size: 100% 100%;
+  background-position: center;
+}
+</style>
+<link rel="preload" as="image" href="bilder/vorhang-links.png">
+<link rel="preload" as="image" href="bilder/vorhang-rechts.png">
 <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap" rel="stylesheet"/>
 <style>
 /* ------ (CSS UNVERÄNDERT) ------ */
 #vorhang-overlay {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: 10000;
   display: flex;
   pointer-events: all;
 }
@@ -155,7 +189,7 @@ body::before {
   width: auto;
   max-width: 100%;
   object-fit: contain;
-  opacity: 0.65;
+  opacity: 0.50;
 }
 
 .bedienfeld-icon.links img {
@@ -416,7 +450,8 @@ body::before {
 .season-icon { background-image: url('icons/thema.png') !important; }
 
 #soundToggle.muted,
-#musicToggle.muted {
+#musicToggle.muted,
+#alertToggle.muted {
   background-image: url('icons/sound-off.png');
 }
 
@@ -464,6 +499,10 @@ body::before {
 </style>
 </head>
 <body>
+<div id="vorhang-overlay">
+  <div class="vorhang links"></div>
+  <div class="vorhang rechts"></div>
+</div>
 
 <!-- Modal 210.000 Hefehamster -->
 <div id="guthabenModal" style="
@@ -510,11 +549,6 @@ body::before {
   Karten übrig: 28
 </div>
 
-<div id="vorhang-overlay">
-  <div class="vorhang links"></div>
-  <div class="vorhang rechts"></div>
-</div>
-
 <div class="rauchschleier" aria-hidden="true"><div class="nebel-textur"></div></div>
 <div class="blinkhinweis">
     <img src="icons/eso.png" alt="" />
@@ -530,6 +564,11 @@ body::before {
   <div class="sound-control">
     <div class="sound-icon" id="musicToggle"></div>
     <div class="sound-label">Musik</div>
+  </div>
+
+  <div class="sound-control">
+    <div class="sound-icon" id="alertToggle" role="button" tabindex="0" aria-label="Alert" aria-pressed="true"></div>
+    <div class="sound-label">Alert</div>
   </div>
 
   <div class="sound-control">
@@ -601,6 +640,7 @@ window.addEventListener("DOMContentLoaded", () => {
     document.getElementById("hebel").setAttribute("aria-disabled", "false");
   }, { once: true });
   let alertTimer = null;
+  let alertMuted = false;
 
   function stoppeAlert() {
     clearInterval(alertTimer);
@@ -610,9 +650,9 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function starteAlert() {
-    if (alertTimer !== null || bgMusic.paused || bgMusic.muted) return;
+    if (alertTimer !== null || !introBeendet || alertMuted) return;
     alertTimer = setInterval(() => {
-      if (!bgMusic.paused && !bgMusic.muted) {
+      if (introBeendet && !alertMuted) {
         soundAlert.currentTime = 0;
         soundAlert.play().catch(() => {});
       }
@@ -623,9 +663,8 @@ window.addEventListener("DOMContentLoaded", () => {
     bgMusic.muted = soundMuted || musicMuted;
     if (!introBeendet || bgMusic.muted) {
       bgMusic.pause();
-      stoppeAlert();
     } else {
-      bgMusic.play().then(starteAlert).catch(() => {});
+      bgMusic.play().catch(() => {});
     }
   }
 
@@ -639,7 +678,8 @@ window.addEventListener("DOMContentLoaded", () => {
   bgMusic.volume = 0.35;
   bgMusic.muted = true;
 
-  window.addEventListener("click", () => {
+  vorhang.addEventListener("click", () => {
+    document.documentElement.classList.remove("vorhang-geschlossen");
     vorhang.classList.add("geoeffnet");
     setTimeout(() => vorhang.remove(), 4000);
 
@@ -649,6 +689,7 @@ window.addEventListener("DOMContentLoaded", () => {
       soundStart.removeEventListener("ended", endeIntro);
       soundStart.removeEventListener("error", endeIntro);
       aktualisiereMusik();
+      starteAlert();
     };
     soundStart.addEventListener("ended", endeIntro, { once: true });
     soundStart.addEventListener("error", endeIntro, { once: true });
@@ -890,7 +931,7 @@ window.addEventListener("DOMContentLoaded", () => {
   soundToggle.addEventListener("click", () => {
     soundMuted = !soundMuted;
     soundToggle.classList.toggle("muted", soundMuted);
-    [soundKarten, soundHebel, soundFinale, soundVorKarte, soundStart, soundAlert]
+    [soundKarten, soundHebel, soundFinale, soundVorKarte, soundStart]
       .forEach(a => a.muted = soundMuted);
     aktualisiereMusik();
   });
@@ -901,6 +942,26 @@ window.addEventListener("DOMContentLoaded", () => {
     musicMuted = !musicMuted;
     musicToggle.classList.toggle("muted", musicMuted);
     aktualisiereMusik();
+  });
+
+  const alertToggle = document.getElementById("alertToggle");
+  function schalteAlert() {
+    alertMuted = !alertMuted;
+    alertToggle.classList.toggle("muted", alertMuted);
+    alertToggle.setAttribute("aria-pressed", String(!alertMuted));
+    soundAlert.muted = alertMuted;
+    if (alertMuted) {
+      stoppeAlert();
+    } else {
+      starteAlert();
+    }
+  }
+  alertToggle.addEventListener("click", schalteAlert);
+  alertToggle.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      schalteAlert();
+    }
   });
 });
 </script>
