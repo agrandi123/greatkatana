@@ -419,8 +419,10 @@ body::before {
   position: fixed;
   top: 20px;
   left: 20px;
-  display: flex;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, 80px);
+  column-gap: 16px;
+  row-gap: 8px;
   z-index: 3;
   font-family: 'Berkshire Swash', cursive;
 }
@@ -460,6 +462,32 @@ body::before {
   font-size: 16px;
   color: #763d83;
   margin-top: 4px;
+}
+
+/* Blinkschrift mittig unter allen vier Symbolen */
+.satire-hinweis {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: clamp(24px, 2.8vw, 36px);
+  line-height: 1.2;
+  color: #a53482;
+  text-shadow: 0 0 6px #fff, 0 0 12px #ffc4ec;
+  animation: blinken 2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.satire-hinweis .satire-druckschrift {
+  white-space: nowrap;
+  font-size: clamp(24px, 2.8vw, 32px);
+  letter-spacing: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 900;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .satire-hinweis {
+    animation: none;
+  }
 }
 
 /* Hinweis */
@@ -576,6 +604,10 @@ body::before {
       <div class="sound-icon season-icon" style="background-image: url('icons/thema_2.png') !important;"></div>
       <div class="sound-label">Startseite</div>
     </a>
+  </div>
+  <div class="satire-hinweis">
+    <div>!nureinscherz</div>
+    <div class="satire-druckschrift">DAS IST COMEDY</div>
   </div>
 </div>
 
