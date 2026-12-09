@@ -657,7 +657,7 @@ window.addEventListener("DOMContentLoaded", () => {
   const soundHebel = new Audio("sounds/hebel.mp3");
   const soundFinale = new Audio("sounds/finale.mp3");
   const soundMuenze = new Audio("sounds/muenze.mp3");
-  soundMuenze.volume = 0.5;
+  soundMuenze.volume = 0.4;
 
   const bgMusic = new Audio("sounds/hintergrund.mp3");
   const soundStart = new Audio("sounds/start.mp3");
@@ -706,9 +706,9 @@ window.addEventListener("DOMContentLoaded", () => {
 
   const soundVorKarte = new Audio("sounds/karte.mp3");
   soundVorKarte.preload = "auto";
-  soundVorKarte.volume = 0.60;
+  soundVorKarte.volume = 0.50;
 
-  [soundKarten, soundHebel, soundFinale].forEach(a => a.volume = 0.5);
+  [soundKarten, soundHebel, soundFinale].forEach(a => a.volume = 0.4);
   soundHebel.volume = 0.20;
   bgMusic.loop = true;
   bgMusic.volume = 0.35;
