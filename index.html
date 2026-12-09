@@ -416,6 +416,7 @@ body::before {
 
 /* Sound */
 .sound-controls {
+  transform-origin: top left;
   position: fixed;
   top: 20px;
   left: 20px;
@@ -737,6 +738,50 @@ window.addEventListener("DOMContentLoaded", () => {
   const kartenWrapper = document.getElementById("kartenContainer");
   const kartenElemente = [];
   const bildFormate = new Map();
+  const symbolGruppen = [...document.querySelectorAll(".sound-controls, .blinkhinweis")];
+  let symbolAnpassungAngefragt = false;
+
+  // Die ursprüngliche Größe bleibt erhalten, solange keine Karte verdeckt wird.
+  function passeSymboleAn() {
+    symbolAnpassungAngefragt = false;
+    const kartenRechtecke = kartenElemente.map(e => e.wrapper.getBoundingClientRect())
+      .filter(r => r.width > 0 && r.height > 0);
+    const abstand = 6;
+    for (const gruppe of symbolGruppen) {
+      gruppe.style.scale = "1";
+      const ueberlappt = () => {
+        const r = gruppe.getBoundingClientRect();
+        return kartenRechtecke.some(k =>
+          r.left < k.right + abstand && r.right > k.left - abstand &&
+          r.top < k.bottom + abstand && r.bottom > k.top - abstand
+        );
+      };
+      if (!ueberlappt()) continue;
+
+      // Größtmögliche kollisionsfreie Skalierung ermitteln.
+      let unten = 0;
+      let oben = 1;
+      for (let i = 0; i < 13; i++) {
+        const faktor = (unten + oben) / 2;
+        gruppe.style.scale = String(faktor);
+        if (ueberlappt()) oben = faktor;
+        else unten = faktor;
+      }
+      gruppe.style.scale = String(unten);
+    }
+  }
+
+  function planeSymbolAnpassung() {
+    if (symbolAnpassungAngefragt) return;
+    symbolAnpassungAngefragt = true;
+    requestAnimationFrame(passeSymboleAn);
+  }
+
+  window.addEventListener("resize", planeSymbolAnpassung);
+  const symbolBeobachter = new ResizeObserver(planeSymbolAnpassung);
+  symbolGruppen.forEach(gruppe => symbolBeobachter.observe(gruppe));
+  if (document.fonts) document.fonts.ready.then(planeSymbolAnpassung);
+
   let rueckseitenFormat = 2 / 3;
   function passeKartengroessenAn() {
     const css = getComputedStyle(kartenWrapper);
@@ -753,6 +798,7 @@ window.addEventListener("DOMContentLoaded", () => {
       e.rueck.style.width = `${rueckBreite}px`;
       e.front.style.width = `${frontBreite}px`;
     });
+    planeSymbolAnpassung();
   }
   const bildLadevorgaenge = new Map();
   alleKarten.forEach(pfad => {
@@ -833,6 +879,7 @@ window.addEventListener("DOMContentLoaded", () => {
     wrapper.appendChild(karte);
     kartenWrapper.appendChild(wrapper);
     kartenElemente.push({ karte, front, rueck, wrapper, format: null, bild: null });
+    symbolBeobachter.observe(wrapper);
   }
 
   const rueckseitenBild = new Image();
